@@ -4,9 +4,9 @@
     {
       "name": "bbox-mcp-server",
       "type": "skill-md",
-      "description": "The geospatial toolkit for AI agents — query, route, elevate, convert, and verify spatial data with zero config. 11 tools for bounding boxes, coordinate projection, H3 indexing, OpenStreetMap Overpass queries, traffic control checks, OSRM routing, Copernicus DEM elevation, spatial geometry math, and shareable map verification links.",
+      "description": "A geospatial toolkit for AI agents with 12 tools for coordinate conversion, H3, OpenStreetMap queries, Overture Places search, traffic controls, routing, elevation and line of sight, spatial geometry, and shareable verification maps.",
       "url": "https://vibhorsingh.com/.well-known/agent-skills/bbox-mcp/SKILL.md",
-      "digest": "sha256:69c49eb5f4bb676d73d5bd6280f7edbb8c1040820c84123299397b6e82074f64"
+      "digest": "sha256:98d13ec1c9f69e18e6dd4eec749eacc680dcf3e4e9d8e099e161454cfe19d1fa"
     }
   ]
 }

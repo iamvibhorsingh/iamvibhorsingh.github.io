@@ -2,21 +2,39 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.iamvibhorsingh/bbox-mcp-server",
   "title": "BoundingBox MCP",
-  "description": "Geospatial tools with coordinate conversion, OpenStreetMap, H3, and shareable map results.",
+  "description": "Geospatial tools for OSM, Overture Places, routing, elevation, H3, and shareable maps.",
   "repository": {
     "url": "https://github.com/iamvibhorsingh/bbox-mcp-server",
     "source": "github"
   },
   "websiteUrl": "https://vibhorsingh.com/boundingbox/mcp/",
-  "version": "1.6.0",
+  "version": "1.7.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "bbox-mcp-server",
-      "version": "1.6.0",
+      "version": "1.7.1",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "MAPBOX_ACCESS_TOKEN",
+          "description": "Optional Mapbox geocoding fallback for natural-language locations.",
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "OVERPASS_API_URL",
+          "description": "Custom Overpass API endpoint URL. The default rotates between public instances.",
+          "format": "string"
+        },
+        {
+          "name": "MAX_H3_CELLS",
+          "description": "Safety cap for H3 grid generation (default: 50000)",
+          "format": "number"
+        }
+      ]
     }
   ]
 }
