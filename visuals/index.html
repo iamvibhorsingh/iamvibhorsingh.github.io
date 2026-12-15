@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>Visuals — Vibhor Singh</title>
+  <meta name="description" content="Interactive d3.js visualizations by Vibhor Singh: the whole human day live, global ocean tides, and a hyperbolic cosmos.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@400..700&display=swap">
+  <script>
+    // Same theme key as the main site, applied before paint to avoid a flash.
+    if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light-theme');
+  </script>
+  <style>
+    :root {
+      --primary-color: #00f2ff;
+      --primary-dark: #00c8d4;
+      --background-dark: #0a0a0c;
+      --text-light: #f5f5f7;
+      --text-muted: #a1a1aa;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --card-bg: rgba(255, 255, 255, 0.02);
+      --card-bg-hover: rgba(255, 255, 255, 0.04);
+      --plate-bg: #050507;
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html.light-theme {
+      --primary-color: #0891b2;
+      --primary-dark: #0e7490;
+      --background-dark: #f5f5f7;
+      --text-light: #1a1a1c;
+      --text-muted: #52525b;
+      --border-color: rgba(0, 0, 0, 0.1);
+      --card-bg: rgba(0, 0, 0, 0.03);
+      --card-bg-hover: rgba(0, 0, 0, 0.05);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background-color: var(--background-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 242, 255, 0.06), transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(0, 242, 255, 0.03), transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-light);
+      font-family: var(--font-main);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    html.light-theme body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(8, 145, 178, 0.08), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(8, 145, 178, 0.04), transparent 50%);
+    }
+    a { color: inherit; }
+
+    /* ===== Navbar (matches main site) ===== */
+    .top-navbar {
+      position: sticky; top: 0; z-index: 10;
+      padding: 1.25rem 0;
+      background: rgba(10, 10, 12, 0.85);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    html.light-theme .top-navbar { background: rgba(245, 245, 247, 0.88); }
+    .nav-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .logo { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; letter-spacing: -1px; text-decoration: none; color: var(--text-light); }
+    .logo .dot { color: var(--primary-color); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+    .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s ease; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--primary-color); }
+    .theme-toggle { background: none; border: 0; padding: 4px; cursor: pointer; color: var(--text-muted); display: inline-flex; }
+    .theme-toggle:hover { color: var(--primary-color); }
+    .theme-toggle svg { width: 18px; height: 18px; }
+
+    /* ===== Section ===== */
+    .section-inner { max-width: 1200px; margin: 0 auto; padding: 8vh 5vw 10vh; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.85rem; color: var(--primary-color); margin: 0 0 12px; }
+    .section-title {
+      position: relative; margin: 0 0 22px; padding-bottom: 15px;
+      font-size: clamp(36px, 6vw, 56px); font-weight: 700; letter-spacing: -1.5px; line-height: 1.05;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .section-title::after {
+      content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--primary-color), transparent);
+      transform-origin: left center; transform: scaleX(0.18); opacity: 0.85;
+      animation: grow 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+    }
+    @keyframes grow { to { transform: scaleX(0.6); } }
+    .intro { font-size: 17px; line-height: 1.8; color: var(--text-muted); max-width: 680px; margin: 0 0 44px; }
+    .intro strong { color: var(--text-light); font-weight: 600; }
+
+    /* ===== Cards ===== */
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    .card {
+      position: relative; display: flex; flex-direction: column;
+      background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden;
+      text-decoration: none; color: inherit;
+      transition: background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card:hover, .card:focus-visible {
+      background: var(--card-bg-hover); border-color: rgba(0, 242, 255, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); transform: translateY(-3px); outline: none;
+    }
+    html.light-theme .card:hover { border-color: rgba(8, 145, 178, 0.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); }
+    .card.wide { grid-column: 1 / -1; flex-direction: row; }
+    .plate { position: relative; aspect-ratio: 16 / 10; background: var(--plate-bg); overflow: hidden; }
+    .card.wide .plate { flex: 1.3; aspect-ratio: auto; min-height: 300px; }
+    .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card:hover .plate img { transform: scale(1.04); }
+    .plate .soon {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: var(--font-mono); font-size: 0.85rem; color: #6b7280;
+    }
+    .plate img + .soon { display: none; }
+    .status {
+      position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 50px; background: rgba(0, 0, 0, 0.55); color: #f5f5f7;
+      font-family: var(--font-mono); font-size: 0.75rem; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+    .body { padding: 24px 26px 26px; display: flex; flex-direction: column; flex: 1; }
+    .card.wide .body { flex: 1; justify-content: center; }
+    .card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+    .date { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; }
+    .card p { margin: 0 0 18px; font-size: 15.5px; line-height: 1.7; color: var(--text-light); opacity: 0.92; }
+    .tech { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .tech-badge {
+      font-size: 13px; padding: 5px 14px; border-radius: 50px;
+      border: 1px solid var(--primary-color); background: rgba(0, 242, 255, 0.1); color: var(--text-light);
+    }
+    html.light-theme .tech-badge { background: rgba(8, 145, 178, 0.08); }
+    .open { margin-top: 18px; color: var(--primary-color); font-weight: 500; font-size: 14px; }
+    .open span { display: inline-block; transition: transform 0.3s ease; }
+    .card:hover .open span { transform: translateX(4px); }
+
+    footer { max-width: 1200px; margin: 0 auto; padding: 0 5vw 48px; color: var(--text-muted); font-size: 14px; }
+    footer a { color: var(--primary-color); text-decoration: none; }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .card.wide { flex-direction: column; }
+      .card.wide .plate { aspect-ratio: 16 / 10; min-height: 0; }
+    }
+    @media (max-width: 560px) {
+      .nav-container { padding: 0 1.25rem; }
+      .nav-links { gap: 1.1rem; }
+      .nav-links .hide-sm { display: none; }
+      .body { padding: 20px 20px 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::after { animation: none !important; transition: none !important; }
+      .section-title::after { transform: scaleX(0.6); }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">VS<span class="dot">.</span></a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li class="hide-sm"><a href="/#work_container">Work</a></li>
+          <li class="hide-sm"><a href="/#blog_container">Blog</a></li>
+          <li><a href="/visuals/" aria-current="page">Visuals</a></li>
+          <li><a href="/#contact_container">Contact</a></li>
+          <li>
+            <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section-inner">
+    <p class="eyebrow">// d3.js experiments</p>
+    <h1 class="section-title">visuals.</h1>
+    <p class="intro">Interactive pieces about things that are hard to picture, built with <strong>d3.js</strong> and <strong>real data</strong>. Each one runs in the browser on phones and desktops.</p>
+
+    <div class="grid">
+      <a class="card" href="./human-day/">
+        <div class="plate">
+          <img src="./human-day/preview.jpg" alt="Globe showing the world's population lit by time of day" loading="lazy" onerror="this.remove()">
+          <div class="soon">preview coming</div>
+          <span class="status">Live</span>
+        </div>
+        <div class="body">
+          <h2>Human Day</h2>
+          <div class="date">2026 • Live globe</div>
+          <p>Where all 8 billion people are in their day, right now: asleep, at sunrise, at noon, at sunset. Compare sun time with clock time to see where they disagree.</p>
+          <div class="tech">
+            <span class="tech-badge">d3-geo</span>
+            <span class="tech-badge">Population grid</span>
+            <span class="tech-badge">Time zones</span>
+          </div>
+          <div class="open">Open visual <span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./tides/">
+        <div class="plate">
+          <img src="./tides/preview.jpg" alt="Ocean-centred map of global tides" loading="lazy" onerror="this.remove()">
+          <div class="soon">preview coming</div>
+        </div>
+        <div class="body">
+          <h2>Tides</h2>
+          <div class="date">2026 • Ocean-centred map</div>
+          <p>Tides aren't two bulges chasing the Moon. Continents and Earth's spin turn the oceans into rotating systems around points where the tide barely moves.</p>
+          <div class="tech">
+            <span class="tech-badge">d3.contours</span>
+            <span class="tech-badge">Spilhaus projection</span>
+            <span class="tech-badge">Tide model</span>
+          </div>
+          <div class="open">Open visual <span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card wide" href="./hyperbolic/">
+        <div class="plate">
+          <img src="./hyperbolic/preview.jpg" alt="Tree of life drawn inside a Poincaré disk" loading="lazy" onerror="this.remove()">
+          <div class="soon">preview coming</div>
+        </div>
+        <div class="body">
+          <h2>Hyperbolic Cosmos</h2>
+          <div class="date">2026 • Non-Euclidean explorer</div>
+          <p>The tree of life and the world's languages laid out in hyperbolic space, where there is always room for more branches. Drag to travel through it, or switch between the Poincaré disk, Klein and dome views.</p>
+          <div class="tech">
+            <span class="tech-badge">WebGL2</span>
+            <span class="tech-badge">Möbius transforms</span>
+            <span class="tech-badge">d3</span>
+          </div>
+          <div class="open">Open visual <span>→</span></div>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <footer>← <a href="/">Back to vibhorsingh.com</a></footer>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.querySelector('.theme-toggle');
+    const moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+    const setIcon = () => { toggle.querySelector('svg').innerHTML = root.classList.contains('light-theme') ? sun : moon; };
+    setIcon();
+    toggle.addEventListener('click', () => {
+      const light = root.classList.toggle('light-theme');
+      localStorage.setItem('theme', light ? 'light' : 'dark');
+      setIcon();
+    });
+  </script>
+</body>
+</html>

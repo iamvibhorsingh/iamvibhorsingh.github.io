@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Human Day: where everyone is in their day, right now</title>
+<meta name="description" content="A live globe of the world's population coloured by where each person is in their day: darkness, sunrise, daylight, solar noon, sunset.">
+<meta name="theme-color" content="#04060a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="js/main.js">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>Human Day</h1>
+    <p class="meta"><span id="clockLine">Loading</span></p>
+    <button class="link about-link" id="aboutBtn" type="button">About and method</button>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Interactive globe">
+    <canvas id="globe" tabindex="0" role="img"
+      aria-label="Globe showing the world's population coloured by phase of day, with a ring of population by longitude around it. Drag to rotate, scroll or pinch to zoom, arrow keys to rotate."></canvas>
+    <p class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</p>
+  </section>
+
+  <section class="readout" aria-label="Population by phase of day">
+    <p class="standfirst" id="standfirst"></p>
+    <table class="phases">
+      <caption class="sr">People by phase of day, right now</caption>
+      <thead class="sr"><tr><th>Phase</th><th>People</th><th>Share</th></tr></thead>
+      <tbody id="phaseRows"></tbody>
+    </table>
+    <p class="note" id="modeNote" hidden></p>
+
+    <div class="controls">
+      <div class="row" role="group" aria-label="Basis for the phases">
+        <span class="label">Show</span>
+        <button class="opt" type="button" data-mode="sun" aria-pressed="true">Sun time</button>
+        <button class="opt" type="button" data-mode="clock" aria-pressed="false">Clock time</button>
+      </div>
+
+      <div class="scrub">
+        <div class="scrub-head">
+          <label class="label" for="tRange">Time of day, UTC</label>
+          <output id="tOut" for="tRange">--:--</output>
+        </div>
+        <div class="track">
+          <svg id="spark" aria-hidden="true" preserveAspectRatio="none"></svg>
+          <input id="tRange" type="range" min="0" max="1439" step="1" value="0">
+        </div>
+        <div class="row">
+          <button class="txt" id="play" type="button">Play the day</button>
+          <button class="txt" id="now" type="button">Now</button>
+        </div>
+      </div>
+
+      <div class="scrub minor">
+        <div class="scrub-head">
+          <label class="label" for="dRange">Date</label>
+          <output id="dOut" for="dRange">--</output>
+        </div>
+        <input id="dRange" type="range" min="0" max="364" step="1" value="0">
+        <div class="ends"><span>Jun solstice</span><span>Dec solstice</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <form method="dialog" class="about-close"><button class="link" aria-label="Close">Close</button></form>
+  <h2 id="aboutTitle">About and method</h2>
+  <p>Every dot is a 0.25-degree cell of the Earth's land (about 28 km across) carrying its resident population,
+    lit by the phase of day that cell is in right now. Brightness follows population on a log scale, so villages glow
+    and cities blaze. The ring around the globe stacks the same people by longitude (its height is people per 3 degrees of longitude; the dotted arc marks a fixed reference amount); it turns with the globe, and its hour marks (00, 06, 12, 18) are local solar time, so the
+    gold sunrise wedge sits beside the sunrise terminator.</p>
+
+  <h3>Phases (Sun time)</h3>
+  <table class="method">
+    <tr><th>In darkness</th><td>sun more than 6 degrees below the horizon</td></tr>
+    <tr><th>Around sunrise</th><td>sun rising and within 6 degrees of the horizon, from civil twilight to the golden hour (this is a band around sunrise, not the instant itself)</td></tr>
+    <tr><th>In daylight</th><td>sun higher than 6 degrees</td></tr>
+    <tr><th>Near solar noon</th><td>daylight within 30 minutes (7.5 degrees of hour angle) of the sun's highest point</td></tr>
+    <tr><th>Around sunset</th><td>sun setting and within 6 degrees of the horizon, golden hour to the end of civil twilight</td></tr>
+  </table>
+  <p>The sun's position uses the NOAA solar position algorithm (declination and equation of time give the subsolar
+    point). Terminators are drawn as circles around the subsolar point at sun elevations of 6, -0.83 (sunrise and
+    sunset), -6, -12 and -18 degrees: civil, nautical and astronomical twilight.</p>
+
+  <h3>Clock time (an estimate)</h3>
+  <p>This mode asks what the clocks say instead. Each cell is assigned an IANA time zone; the current offset comes from your browser
+    (so daylight saving is handled). People are counted as <em>asleep</em> between 23:00 and 07:00 local clock time,
+    which is a rough assumption about behaviour, not a measurement. It makes civil time visible: western China,
+    for instance, runs on Beijing time, so cities there are still asleep long after the sun has risen.</p>
+
+  <h3>Time and date</h3>
+  <p>The time slider scrubs the UTC day. The date slider moves the date between the June and December solstices,
+    tilting the terminators by up to 23.44 degrees and reshaping the counts.</p>
+
+  <h3>Data</h3>
+  <ul id="dataList">
+    <li>Population: GHS-POP R2023A, epoch 2025 (30 arc-second grid), European Commission Joint Research Centre, Global Human Settlement Layer; CC BY 4.0. Summed to 0.25 degrees. Total in this build: <span id="aboutTotal"></span> people.</li>
+    <li>Time zones: timezone-boundary-builder release 2026f (&ldquo;now&rdquo; set), Evan Siroky and contributors; ODbL 1.0, &copy; OpenStreetMap contributors. Rasterized to the same grid.</li>
+    <li>Coastlines: Natural Earth 1:110m land via world-atlas (public domain), drawn with TopoJSON.</li>
+    <li>Built with d3. Source and regeneration scripts are in <code>tools/</code>.</li>
+  </ul>
+  <p class="small">Population is a gridded model of where people live, not where they are at this moment; cells near
+    zone borders may be assigned to the neighbouring zone. Counts depend on the 0.25-degree grid.</p>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

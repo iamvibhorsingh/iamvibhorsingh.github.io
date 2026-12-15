@@ -2,3 +2,11 @@ worker/
 .wrangler/
 .dev.vars
 node_modules/
+visuals/*/tools/
+visuals/*/test/
+visuals/**/raw/
+visuals/**/*.zip
+visuals/**/*.nc
+visuals/**/*.tif
+visuals/**/*.tiff
+visuals/**/*.geojson

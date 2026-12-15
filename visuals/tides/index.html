@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tides: the ocean does not follow the Moon, it rotates</title>
+<meta name="description" content="Live map of Earth's M2, S2, K1 and O1 ocean tides from the EOT20 model, on a Spilhaus world-ocean projection and a draggable globe.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="stylesheet" href="css/tides.css">
+</head>
+<body>
+<div class="page">
+  <header class="intro">
+    <h1>Tides</h1>
+    <p class="lede">Colour shows how high the sea is right now: orange is high tide, blue is low tide. The bright white lines are high tide itself, sweeping around the ocean.</p>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="map" aria-label="Animated map of the global ocean tide" role="img"></canvas>
+    <p class="map-hint" id="mapHint">Tap anywhere on the ocean to see its tide</p>
+    <div class="tip num" id="tip" hidden></div>
+    <div class="zoomctl"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">&minus;</button><button type="button" id="zReset">Reset</button></div>
+    <div class="capwrap"><p class="caption" id="caption"></p><button type="button" id="unfoldBtn" hidden>See all oceans as one</button></div>
+    <p class="loading" id="loading">Loading tide model&hellip;</p>
+    <p class="noscript-note" hidden id="errorNote"></p>
+  </main>
+
+  <section class="controls" aria-label="Controls">
+    <div class="group">
+      <h2>Projection</h2>
+      <div class="row" role="group" aria-label="Projection">
+        <button type="button" data-view="spilhaus" aria-pressed="true">Spilhaus</button>
+        <button type="button" data-view="globe" aria-pressed="false">Globe</button>
+        <button type="button" id="followMoonBtn" aria-pressed="false" title="Lock globe rotation to the Moon (F)">Follow Moon</button>
+      </div>
+      <div class="scrub">
+        <label class="scrub-label" for="unfoldRange">Unfold globe</label>
+        <input type="range" id="unfoldRange" min="0" max="1000" step="1" value="1000" aria-label="Unfold globe into Spilhaus map">
+        <div class="ends"><span>Globe</span><span>Spilhaus</span></div>
+      </div>
+      <p class="more"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="mapInfo">What is this map?</button></p>
+      <div id="mapInfo" hidden>
+        <p>The Spilhaus map cuts the Earth open through the continents instead of the oceans, so every ocean joins up into one connected sea. Coastlines near the edges are stretched, because a sphere cannot be flattened without distortion somewhere. Antarctica sits in the middle, ringed by the Southern Ocean that links the Atlantic, Pacific and Indian.</p>
+        <p><button type="button" id="replayBtn">Replay the unfold</button></p>
+      </div>
+    </div>
+    <div class="group">
+      <h2>Time</h2>
+      <div class="row" role="group" aria-label="Playback speed">
+        <button type="button" data-speed="pulse" aria-pressed="true">12s / tide</button>
+        <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
+        <button type="button" data-speed="now" aria-pressed="false">Real time</button>
+        <button type="button" id="playBtn">Pause</button>
+      </div>
+      <p class="readout"><span id="clock" class="num">&nbsp;</span><span id="springState" class="sub-readout"></span></p>
+      <div class="scrub">
+        <input type="range" id="timeScrub" min="0" max="1440" step="1" value="0" aria-label="Scrub UTC time of day">
+        <div class="ends num"><span>00:00</span><span>12:00</span><span>24:00</span></div>
+      </div>
+      <div class="row compact" role="group" aria-label="Step or jump time">
+        <button type="button" data-step="-360">&minus;6h</button>
+        <button type="button" data-step="-60">&minus;1h</button>
+        <button type="button" data-step="60">+1h</button>
+        <button type="button" data-step="360">+6h</button>
+        <button type="button" id="jumpSpring" title="Jump to next spring tide">Spring</button>
+        <button type="button" id="jumpNeap" title="Jump to next neap tide">Neap</button>
+        <button type="button" id="jumpNow" title="Jump to current UTC time">Now</button>
+      </div>
+    </div>
+    <div class="group">
+      <h2>Tidal waves</h2>
+      <div class="row compact" role="group" aria-label="Tidal constituents">
+        <button type="button" data-wave="all" aria-pressed="true">All</button>
+        <button type="button" data-wave="M2" aria-pressed="false">M2</button>
+        <button type="button" data-wave="S2" aria-pressed="false">S2</button>
+        <button type="button" data-wave="K1" aria-pressed="false">K1</button>
+        <button type="button" data-wave="O1" aria-pressed="false">O1</button>
+      </div>
+      <p class="readout" id="waveNote">All four major constituents combined.</p>
+    </div>
+    <div class="group legend">
+      <h2>Sea level right now</h2>
+      <canvas id="ramp" width="256" height="10" aria-hidden="true"></canvas>
+      <div class="ticks"><span>&larr; Low tide</span><span>High tide &rarr;</span></div>
+      <div class="ticks small num"><span id="rampMin">&minus;2 m</span><span>0</span><span id="rampMax">+2 m</span></div>
+    </div>
+    <details class="group options" id="options">
+      <summary>Options</summary>
+      <div class="checks">
+        <label><input type="checkbox" id="lyPhase" checked> Phase lines, every 30 degrees</label>
+        <label><input type="checkbox" id="lyRange"> Range lines</label>
+        <label><input type="checkbox" id="lyAmph" checked> Amphidromic points</label>
+        <label><input type="checkbox" id="lyBody" checked> Moon and Sun</label>
+      </div>
+      <p class="readout" id="amphNote"></p>
+    </details>
+  </section>
+
+  <section class="point" id="point" aria-live="polite">
+    <h2>Tide at a point</h2>
+    <p class="hint" id="pointHint">Tap or click the ocean, or pick a place:</p>
+    <ul class="places">
+      <li><button type="button" data-place="fundy">Bay of Fundy</button></li>
+      <li><button type="button" data-place="tahiti">Tahiti</button></li>
+      <li><button type="button" data-place="gulf">Gulf of Mexico</button></li>
+      <li><button type="button" data-place="channel">English Channel</button></li>
+      <li><button type="button" data-place="northsea">North Sea amphidrome</button></li>
+      <li><button type="button" data-place="satlantic">South Atlantic anomaly</button></li>
+      <li><button type="button" id="nearMeBtn">Near me</button></li>
+    </ul>
+    <div id="pointBody" hidden>
+      <h3 id="pointTitle"></h3>
+      <div class="row compact point-actions">
+        <button type="button" id="nextHighBtn">Next high</button>
+        <button type="button" id="nextLowBtn">Next low</button>
+        <button type="button" id="compareBtn" aria-pressed="false">Compare</button>
+        <button type="button" id="focusBtn">Zoom in</button>
+      </div>
+      <div id="compareBar" class="compare-bar" hidden>
+        <span class="cmp-item"><i class="sw sw-a" aria-hidden="true"></i><span id="cmpNameA"></span></span>
+        <span class="cmp-item"><i class="sw sw-b" aria-hidden="true"></i><span id="cmpNameB"></span></span>
+        <span class="cmp-ctl">
+          <button type="button" id="swapCompareBtn">Swap</button>
+          <button type="button" id="clearCompareBtn">Clear</button>
+        </span>
+      </div>
+      <div class="chart-head">
+        <span class="row compact" role="group" aria-label="Chart span">
+          <button type="button" data-span="6" aria-pressed="true">&plusmn;3 d</button>
+          <button type="button" data-span="15" aria-pressed="false">15 d</button>
+        </span>
+        <span id="chartReadout" class="num">Drag curve to scrub</span>
+      </div>
+      <div id="chart"></div>
+      <div id="spectrum" class="spectrum" aria-label="Constituent amplitudes"></div>
+      <p id="pointText" class="num"></p>
+      <p id="pointNote"></p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <button type="button" id="aboutBtn" aria-expanded="false" aria-controls="about">About and method</button>
+    <div id="about" hidden>
+      <p>The tide is a set of long waves, so it is shaped by the shape of the ocean. Instead of two bulges following the Moon, each basin sloshes in its own rhythm; the Earth's rotation bends the wave so that it circles an amphidromic point, where the tidal range is nearly zero, once per tidal cycle. The bright line on the map is the line of high water right now, and the faint lines show where high water falls at every 30 degrees of the lunar tide (M2).</p>
+      <p>Sea level is the sum of the four largest tidal constituents, M2 and S2 (twice-daily, lunar and solar), K1 and O1 (once-daily). Where M2 and S2 line up you get spring tides; where they oppose, neaps. Nodal corrections are not applied, so absolute times are approximate.</p>
+      <p><strong>Shortcuts.</strong> <kbd>Space</kbd> play/pause, <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> step 1 h (<kbd>Shift</kbd> for 6 h), <kbd>V</kbd> switch projection, <kbd>F</kbd> follow Moon, <kbd>+</kbd>/<kbd>&minus;</kbd>/<kbd>R</kbd> zoom, <kbd>Shift</kbd>+click compare two spots, <kbd>Esc</kbd> clear comparison.</p>
+      <p><strong>Data.</strong> EOT20 global ocean tide model, Hart-Davis, Piccioni, Dettmering, Schwatke, Passaro and Seitz (2021), DGFI-TUM, <a href="https://doi.org/10.17882/79489">doi:10.17882/79489</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Paper: <a href="https://doi.org/10.5194/essd-13-3869-2021">Earth System Science Data 13, 3869</a>. Resampled to 0.5 degrees. There is no openly licensed data poleward of 66 degrees, so the sea there is shown as a plain tone. Coastlines: Natural Earth (public domain), simplified.</p>
+      <p><strong>Projection.</strong> Spilhaus world-ocean map: Adams World in a Square II in an oblique aspect, after Athelstan Spilhaus and the Observable notebook by Torben Jansen. Moon and Sun positions use low-precision almanac formulae.</p>
+    </div>
+  </footer>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

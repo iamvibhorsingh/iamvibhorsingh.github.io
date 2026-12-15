@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#04060c">
+  <title>Hyperbolic Cosmos — Non-Euclidean D3 Observatory</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="gl-canvas"></canvas>
+    <svg id="hud-svg" aria-hidden="true"></svg>
+
+    <header class="top-hud">
+      <div class="brand-pill glass">
+        <h1>Hyperbolic <em>Cosmos</em></h1>
+        <div class="brand-meta">
+          <span id="brand-subtitle">Poincaré ℍ²</span> · <span id="stat-telemetry">0 nodes</span>
+        </div>
+      </div>
+
+      <nav class="universe-switcher glass" role="tablist" aria-label="Cosmos Universes">
+        <button type="button" class="universe-btn is-active" data-universe="tree-of-life" role="tab" aria-selected="true">Tree of Life</button>
+        <button type="button" class="universe-btn" data-universe="languages" role="tab" aria-selected="false">World Languages</button>
+        <button type="button" class="universe-btn" data-universe="escher" role="tab" aria-selected="false">{7,3} Escher Lab</button>
+      </nav>
+
+      <div class="actions-pill glass">
+        <button type="button" id="btn-search" class="icon-btn" title="Search (/)" aria-label="Search nodes">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8.75" cy="8.75" r="5.5"/>
+            <path d="M13 13l4.25 4.25"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-autopilot" class="icon-btn" title="Autopilot Tour (Space)" aria-label="Toggle Autopilot Tour" aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.25"/>
+            <polygon points="8.25,6.75 13.75,10 8.25,13.25" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-reset" class="icon-btn" title="Reset Origin (R)" aria-label="Reset to Hyperbolic Origin">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5"/>
+            <circle cx="10" cy="10" r="1.75" fill="currentColor" stroke="none"/>
+            <path d="M10 1.75v2.25M10 16v2.25M1.75 10H4M16 10h2.25"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-info" class="icon-btn" title="About & Controls" aria-label="About and Controls">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.25"/>
+            <path d="M10 9.25v4.5"/>
+            <circle cx="10" cy="6.4" r="0.85" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="bottom-deck">
+      <div id="escher-bar" class="escher-bar glass" hidden>
+        <div id="escher-presets" class="chip-row" aria-label="Hyperbolic Tessellation Signatures"></div>
+        <div id="escher-motifs" class="chip-row" aria-label="Escher Surface Motifs"></div>
+        <button type="button" id="btn-measure" class="chip-btn" aria-pressed="false">Measure Geodesic</button>
+      </div>
+
+      <div class="control-dock glass">
+        <div class="morph-group">
+          <div class="morph-snaps" role="group" aria-label="Hyperbolic Projection Models">
+            <button type="button" class="morph-snap is-active" data-morph="0">Poincaré</button>
+            <button type="button" class="morph-snap" data-morph="1">Klein</button>
+            <button type="button" class="morph-snap" data-morph="2">3D Dome</button>
+          </div>
+          <input id="morph-slider" type="range" min="0" max="2" step="0.005" value="0" aria-label="Geometry Projection Morph">
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <div class="metric-group">
+          <div class="metric-values">
+            <span id="metric-dist">d_ℍ 0.00</span>
+            <span id="metric-stretch">scale 2.00×</span>
+          </div>
+          <svg id="metric-sparkline" viewBox="0 0 92 28" aria-label="Hyperbolic vs Euclidean growth"></svg>
+        </div>
+      </div>
+    </div>
+
+    <aside id="dossier" class="glass" aria-label="Specimen Dossier" hidden>
+      <button type="button" id="dossier-close" aria-label="Close dossier">×</button>
+      <div class="dossier-head">
+        <span id="dossier-badge" class="badge"></span>
+        <h2 id="dossier-title"></h2>
+        <p id="dossier-sub"></p>
+      </div>
+      <div id="dossier-crumbs" class="crumbs"></div>
+      <p id="dossier-note" class="dossier-note"></p>
+      <div id="dossier-stats" class="dossier-stats"></div>
+      <div id="dossier-children" class="dossier-chips"></div>
+      <div id="dossier-links" class="dossier-chips"></div>
+    </aside>
+
+    <div id="search-modal" class="modal" hidden>
+      <div class="modal-card search-card glass" role="dialog" aria-modal="true" aria-label="Search Cosmos">
+        <div class="search-bar">
+          <input id="search-input" type="search" placeholder="Search species, clades, or languages..." autocomplete="off">
+          <button type="button" id="search-close">Esc</button>
+        </div>
+        <ul id="search-results"></ul>
+      </div>
+    </div>
+
+    <div id="info-modal" class="modal" hidden>
+      <div class="modal-card info-card glass" role="dialog" aria-modal="true" aria-label="About Hyperbolic Cosmos">
+        <header class="info-head">
+          <span class="badge">Non-Euclidean Observatory</span>
+          <h2>Exploring <em>ℍ²</em> Geometry</h2>
+          <p class="info-lead">Hyperbolic space expands exponentially with radius—allowing thousands of evolutionary branches, linguistic families, or regular {p, q} tilings to breathe without overlap.</p>
+        </header>
+
+        <div class="info-grid">
+          <section class="info-block">
+            <h3>Poincaré Disk ℍ²</h3>
+            <p>Conformal model inside the unit disk. Angles are preserved faithfully while Euclidean scale shrinks toward the ideal horizon as <code>1 − |z|²</code>. Geodesics appear as circular arcs orthogonal to the boundary.</p>
+          </section>
+          <section class="info-block">
+            <h3>Beltrami–Klein Model</h3>
+            <p>Radial projection <code>2z / (1 + |z|²)</code> straightens every hyperbolic geodesic into a Euclidean chord—trading conformality for linear perspective.</p>
+          </section>
+          <section class="info-block">
+            <h3>Hyperboloid Dome</h3>
+            <p>Lifts disk points onto the upper sheet <code>t² − x² − y² = 1</code> in Minkowski 3-space <code>ℝ²˒¹</code>, revealing the true saddle-like negative curvature in 3D perspective.</p>
+          </section>
+          <section class="info-block">
+            <h3>Möbius Isometries</h3>
+            <p>Dragging glides space by an orientation-preserving isometry <code>z ↦ e^{iθ}(z − a)/(1 − āz)</code>, bringing any distant horizon cluster smoothly into the center without distortion.</p>
+          </section>
+        </div>
+
+        <section class="info-controls">
+          <h3>Observatory Controls</h3>
+          <dl class="controls-list">
+            <div><dt>Drag</dt><dd>Möbius glide across hyperbolic space</dd></div>
+            <div><dt>Twist / Wheel</dt><dd>Rotate disk orientation or orbit dome</dd></div>
+            <div><dt>Tap / Click</dt><dd>Fly specimen to origin &amp; open dossier</dd></div>
+            <div><dt>Shift + Scroll</dt><dd>Morph Poincaré ↔ Klein ↔ 3D Dome</dd></div>
+            <div><dt><kbd>/</kbd> · <kbd>Space</kbd> · <kbd>R</kbd></dt><dd>Search · Autopilot tour · Reset origin</dd></div>
+          </dl>
+        </section>
+
+        <div class="info-footer">
+          <button type="button" id="info-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gesture-hint">Drag anywhere to glide through hyperbolic space · Tap any node to fly</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js"></script>
+  <script src="./js/hyperbolic.js"></script>
+  <script src="./js/data/tree-of-life.js"></script>
+  <script src="./js/data/languages.js"></script>
+  <script src="./js/data/escher-lab.js"></script>
+  <script src="./js/layout.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/hud.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
