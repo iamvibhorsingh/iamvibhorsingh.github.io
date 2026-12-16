@@ -17,6 +17,7 @@ Allow: /.well-known/mcp/server-card.json
 Allow: /.well-known/agent-skills/index.json
 Allow: /.well-known/agent-skills/bbox-mcp/SKILL.md
 Allow: /llms.txt
+Allow: /auth.md
 
 # Crawl delay (optional, helps with server load)
 Crawl-delay: 1
