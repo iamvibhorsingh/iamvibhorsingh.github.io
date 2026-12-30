@@ -1298,6 +1298,19 @@ body.light-theme .canvas-interactive-note:hover {
     margin-top: 1.25rem;
 }
 
+.qready-badge {
+    margin-top: 0.9rem;
+}
+
+.qready-badge a {
+    display: inline-block;
+    line-height: 0;
+}
+
+.qready-badge img {
+    display: block;
+}
+
 /* ===== Scroll Progress Bar ===== */
 #scroll-progress {
     position: fixed;

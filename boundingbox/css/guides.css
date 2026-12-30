@@ -28,7 +28,7 @@ body {
     font: 1rem/1.6 "Segoe UI", sans-serif;
 }
 
-nav, main {
+nav, main, footer {
     width: min(62rem, calc(100% - 2rem));
     margin-inline: auto;
 }
@@ -77,3 +77,17 @@ pre { max-width: 100%; }
 code { font: 0.9em/1.6 Consolas, monospace; }
 code:not(pre code) { overflow-wrap: anywhere; }
 summary { width: fit-content; cursor: pointer; color: var(--link); font-weight: 600; }
+
+footer {
+    padding: 1rem 0 2.5rem;
+    border-top: 1px solid var(--line);
+}
+
+footer a {
+    display: inline-block;
+    line-height: 0;
+}
+
+footer img {
+    display: block;
+}

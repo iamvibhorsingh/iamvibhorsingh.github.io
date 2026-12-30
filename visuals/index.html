@@ -139,8 +139,9 @@
     .open span { display: inline-block; transition: transform 0.3s ease; }
     .card:hover .open span { transform: translateX(4px); }
 
-    footer { max-width: 1200px; margin: 0 auto; padding: 0 5vw 48px; color: var(--text-muted); font-size: 14px; }
+    footer { max-width: 1200px; margin: 0 auto; padding: 0 5vw 48px; color: var(--text-muted); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
     footer a { color: var(--primary-color); text-decoration: none; }
+    footer img { display: block; }
 
     @media (max-width: 860px) {
       .grid { grid-template-columns: 1fr; }
@@ -242,7 +243,10 @@
     </div>
   </main>
 
-  <footer>← <a href="/">Back to vibhorsingh.com</a></footer>
+  <footer>
+    <span>← <a href="/">Back to vibhorsingh.com</a></span>
+    <a href="https://getqready.com/o/vibhorsingh.com?ref=badge"><img src="https://getqready.com/o/vibhorsingh.com/badge.svg" alt="Q-Ready post-quantum TLS grade for vibhorsingh.com" height="20"></a>
+  </footer>
 
   <script>
     const root = document.documentElement;
